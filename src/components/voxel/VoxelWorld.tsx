@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useCallback } from 'react';
+import { useRef, useCallback, useEffect } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { Group, Vector3 } from 'three';
 import { VoxelAvatar } from './VoxelAvatar';
@@ -855,12 +855,17 @@ interface VoxelWorldProps {
   onNearBuilding?: (b: NearBuilding) => void;
   onBuildingClick?: (b: BuildingConfig) => void;
   panelOpen?: boolean;
+  /** GPU reset, driver crash, or browser reclaiming the context. */
+  onContextLost?: () => void;
+  onContextRestored?: () => void;
 }
 
 export default function VoxelWorld({
   onNearBuilding,
   onBuildingClick,
   panelOpen = false,
+  onContextLost,
+  onContextRestored,
 }: VoxelWorldProps) {
   const handleNear = useCallback(
     (b: NearBuilding) => onNearBuilding?.(b),
@@ -871,8 +876,31 @@ export default function VoxelWorld({
     [onBuildingClick],
   );
 
+  // Context loss happens outside React's render cycle, so no error boundary
+  // sees it. three.js already calls preventDefault() (opting into restore)
+  // and re-initialises on 'webglcontextrestored'; we only report the state.
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const lostRef = useRef(onContextLost);
+  const restoredRef = useRef(onContextRestored);
+  lostRef.current = onContextLost;
+  restoredRef.current = onContextRestored;
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const lost = () => lostRef.current?.();
+    const restored = () => restoredRef.current?.();
+    canvas.addEventListener('webglcontextlost', lost);
+    canvas.addEventListener('webglcontextrestored', restored);
+    return () => {
+      canvas.removeEventListener('webglcontextlost', lost);
+      canvas.removeEventListener('webglcontextrestored', restored);
+    };
+  }, []);
+
   return (
     <Canvas
+      ref={canvasRef}
       camera={{ position: [0, 10, 14], fov: 60, near: 0.1, far: 120 }}
       gl={{ antialias: true }}
       dpr={[1, 1.5]}

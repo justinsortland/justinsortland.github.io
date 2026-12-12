@@ -6,33 +6,64 @@ import dynamic from 'next/dynamic';
 import type { NearBuilding } from './voxel/VoxelWorld';
 import type { BuildingConfig } from './voxel/VoxelBuilding';
 import { SectionPanel } from './SectionPanel';
+import { VoxelErrorBoundary } from './voxel/VoxelErrorBoundary';
+import { VoxelFallback } from './voxel/VoxelFallback';
+import { isWebGL2Available } from './voxel/webgl';
 import { PANEL_DATA, type BuildingPanel } from '@/data/panelData';
 
-// Dynamically import the 3-D scene so it never runs during SSR / static build.
-const VoxelWorld = dynamic(() => import('./voxel/VoxelWorld'), {
-  ssr: false,
-  loading: () => (
+function WorldLoading() {
+  return (
     <div className="w-full h-full flex items-center justify-center bg-graph-900">
       <div className="text-center">
         <div className="w-8 h-8 border-2 border-accent/40 border-t-accent rounded-full animate-spin mx-auto mb-4" />
         <p className="text-graph-500 text-sm font-mono">Loading world…</p>
       </div>
     </div>
-  ),
+  );
+}
+
+// Dynamically import the 3-D scene so it never runs during SSR / static build.
+const VoxelWorld = dynamic(() => import('./voxel/VoxelWorld'), {
+  ssr: false,
+  loading: WorldLoading,
 });
+
+// 'pending' until mounted: the static export and the first client render must
+// match, and WebGL can only be probed in the browser.
+type RenderMode = 'pending' | 'webgl' | 'fallback';
 
 export function VoxelHero() {
   const [nearBuilding, setNearBuilding] = useState<NearBuilding>(null);
   const [activePanel, setActivePanel] = useState<BuildingPanel | null>(null);
+  const [renderMode, setRenderMode] = useState<RenderMode>('pending');
+  const [contextLost, setContextLost] = useState(false);
+
+  useEffect(() => {
+    setRenderMode(isWebGL2Available() ? 'webgl' : 'fallback');
+  }, []);
+
+  const switchToFallback = useCallback(() => {
+    setNearBuilding(null);
+    setRenderMode('fallback');
+  }, []);
+  const handleContextLost = useCallback(() => {
+    setNearBuilding(null);
+    setContextLost(true);
+  }, []);
+  const handleContextRestored = useCallback(() => setContextLost(false), []);
+
+  const showFallback = renderMode === 'fallback' || contextLost;
 
   const handleNear = useCallback((b: NearBuilding) => {
     setNearBuilding(b);
   }, []);
 
-  const openPanel = useCallback((b: BuildingConfig) => {
-    const panel = PANEL_DATA[b.id];
+  const openPanelById = useCallback((id: string) => {
+    const panel = PANEL_DATA[id];
     if (panel) setActivePanel(panel);
   }, []);
+
+  const openPanel = useCallback((b: BuildingConfig) => openPanelById(b.id), [openPanelById]);
 
   const closePanel = useCallback(() => setActivePanel(null), []);
 
@@ -155,14 +186,25 @@ export function VoxelHero() {
                            border border-graph-700/50 bg-graph-900"
                 aria-label="Interactive voxel portfolio world"
               >
-                <VoxelWorld
-                  onNearBuilding={handleNear}
-                  onBuildingClick={openPanel}
-                  panelOpen={!!activePanel}
-                />
+                {renderMode === 'pending' && <WorldLoading />}
+                {renderMode === 'webgl' && (
+                  <VoxelErrorBoundary onError={switchToFallback}>
+                    <VoxelWorld
+                      onNearBuilding={handleNear}
+                      onBuildingClick={openPanel}
+                      panelOpen={!!activePanel}
+                      onContextLost={handleContextLost}
+                      onContextRestored={handleContextRestored}
+                    />
+                  </VoxelErrorBoundary>
+                )}
+                {showFallback && <VoxelFallback onSelect={openPanelById} />}
 
                 {/* Controls hint — bottom left of canvas */}
-                <div className="absolute bottom-3 left-3 z-10 pointer-events-none select-none">
+                <div
+                  className={`absolute bottom-3 left-3 z-10 pointer-events-none select-none
+                    ${showFallback ? 'hidden' : ''}`}
+                >
                   <div className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg
                                   bg-graph-900/90 border border-graph-700/60 text-xs">
                     <div className="flex gap-0.5">
@@ -205,7 +247,12 @@ export function VoxelHero() {
                   )}
                 </div>
               </div>
-              <p className="text-graph-400 text-xs font-mono mt-2 text-right select-none">
+              {/* Kept in flow (invisible) in fallback mode to avoid a layout shift */}
+              <p
+                className={`text-graph-400 text-xs font-mono mt-2 text-right select-none
+                  ${showFallback ? 'invisible' : ''}`}
+                aria-hidden={showFallback || undefined}
+              >
                 WASD / arrow keys to explore · click buildings to learn more
               </p>
             </div>
