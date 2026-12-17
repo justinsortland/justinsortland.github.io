@@ -55,18 +55,21 @@ export function MarkdownRenderer({ content }: MarkdownRendererProps) {
       }
     });
 
-    // Code blocks with syntax highlighting placeholder
+    // Code blocks are set aside so later passes (paragraphs, lists, emphasis)
+    // can't rewrite their contents, then restored at the end
+    const codeBlocks: string[] = [];
     html = html.replace(/```(\w+)?\n([\s\S]*?)```/g, (_, lang, code) => {
       const language = lang || 'text';
-      return `<pre class="!bg-graph-800 border border-graph-700/50 rounded-xl p-4 overflow-x-auto mb-6"><code class="language-${language} text-sm font-mono text-graph-300">${escapeHtml(code.trim())}</code></pre>`;
+      codeBlocks.push(`<pre class="!bg-graph-800 border border-graph-700/50 rounded-xl p-4 overflow-x-auto mb-6"><code class="language-${language} text-sm font-mono text-graph-200">${escapeHtml(code.trim())}</code></pre>`);
+      return `%%CODEBLOCK${codeBlocks.length - 1}%%`;
     });
 
     // Inline code
-    html = html.replace(/`([^`]+)`/g, '<code class="px-1.5 py-0.5 rounded bg-accent/10 text-accent font-mono text-sm">$1</code>');
+    html = html.replace(/`([^`]+)`/g, '<code class="px-1.5 py-0.5 rounded bg-graph-700 text-graph-100 font-mono text-[0.9em] [overflow-wrap:anywhere]">$1</code>');
 
     // Headers
-    html = html.replace(/^### (.+)$/gm, '<h3 class="font-display text-xl font-semibold text-graph-100 mt-8 mb-4">$1</h3>');
-    html = html.replace(/^## (.+)$/gm, '<h2 class="font-display text-2xl font-semibold text-graph-100 mt-10 mb-4">$1</h2>');
+    html = html.replace(/^### (.+)$/gm, '<h3 class="font-display text-lg font-semibold text-graph-100 mt-9 mb-3">$1</h3>');
+    html = html.replace(/^## (.+)$/gm, (_, title) => `<h2 id="${slugify(title)}" class="font-display text-2xl md:text-[1.75rem] font-bold tracking-tight text-graph-100 mt-14 mb-4 first:mt-0">${title}</h2>`);
     html = html.replace(/^# (.+)$/gm, '<h1 class="font-display text-3xl font-bold text-graph-100 mt-12 mb-6">$1</h1>');
 
     // Bold and italic
@@ -74,26 +77,26 @@ export function MarkdownRenderer({ content }: MarkdownRendererProps) {
     html = html.replace(/\*(.+?)\*/g, '<em class="italic">$1</em>');
 
     // Lists
-    html = html.replace(/^(\d+)\. (.+)$/gm, '<li class="ml-6 mb-2 text-graph-300 list-decimal">$2</li>');
-    html = html.replace(/^- (.+)$/gm, '<li class="ml-6 mb-2 text-graph-300 list-disc">$1</li>');
+    html = html.replace(/^(\d+)\. (.+)$/gm, '<li class="ml-5 mb-2.5 pl-1 leading-relaxed marker:text-graph-500 text-graph-300 list-decimal">$2</li>');
+    html = html.replace(/^- (.+)$/gm, '<li class="ml-5 mb-2.5 pl-1 leading-relaxed marker:text-graph-500 text-graph-300 list-disc">$1</li>');
 
     // Wrap consecutive list items
-    html = html.replace(/(<li class="ml-6 mb-2 text-graph-300 list-disc">[\s\S]*?<\/li>\n?)+/g, (match) => {
-      return `<ul class="my-4">${match}</ul>`;
+    html = html.replace(/(<li class="ml-5 mb-2.5 pl-1 leading-relaxed marker:text-graph-500 text-graph-300 list-disc">[\s\S]*?<\/li>\n?)+/g, (match) => {
+      return `<ul class="mt-4 mb-6">${match}</ul>`;
     });
-    html = html.replace(/(<li class="ml-6 mb-2 text-graph-300 list-decimal">[\s\S]*?<\/li>\n?)+/g, (match) => {
-      return `<ol class="my-4">${match}</ol>`;
+    html = html.replace(/(<li class="ml-5 mb-2.5 pl-1 leading-relaxed marker:text-graph-500 text-graph-300 list-decimal">[\s\S]*?<\/li>\n?)+/g, (match) => {
+      return `<ol class="mt-4 mb-6">${match}</ol>`;
     });
 
     // Tables
     html = html.replace(/\|(.+)\|\n\|[-| ]+\|\n((?:\|.+\|\n?)+)/g, (_, header, body) => {
       const headers = header.split('|').filter(Boolean).map((h: string) => 
-        `<th class="border-b border-graph-700 py-2 px-4 text-left text-graph-200 font-semibold">${h.trim()}</th>`
+        `<th class="border-b border-graph-500 py-2.5 pr-4 text-left text-[15px] text-graph-100 font-semibold">${h.trim()}</th>`
       ).join('');
       
       const rows = body.trim().split('\n').map((row: string) => {
         const cells = row.split('|').filter(Boolean).map((c: string) => 
-          `<td class="border-b border-graph-700/50 py-2 px-4 text-graph-400">${c.trim()}</td>`
+          `<td class="border-b border-graph-600 py-2.5 pr-4 text-[15px] tabular-nums text-graph-300">${c.trim()}</td>`
         ).join('');
         return `<tr>${cells}</tr>`;
       }).join('');
@@ -102,16 +105,16 @@ export function MarkdownRenderer({ content }: MarkdownRendererProps) {
     });
 
     // Links
-    html = html.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" class="text-accent hover:underline" target="_blank" rel="noopener noreferrer">$1</a>');
+    html = html.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" class="text-accent underline decoration-accent/40 underline-offset-4 hover:decoration-accent" target="_blank" rel="noopener noreferrer">$1</a>');
 
-    // Paragraphs (lines not already wrapped)
-    html = html.replace(/^(?!<[a-z])([\w].+)$/gm, '<p class="text-graph-300 leading-relaxed mb-4">$1</p>');
+    // Paragraphs: plain lines, including those that open with inline markup
+    html = html.replace(/^(?=\w|<(?:strong|em|code|a)\b)(.+)$/gm, '<p class="text-graph-300 leading-[1.75] mb-5">$1</p>');
 
-    // Clean up empty paragraphs
-    html = html.replace(/<p class="text-graph-300 leading-relaxed mb-4"><\/p>/g, '');
-
-    return html;
+    return html.replace(/%%CODEBLOCK(\d+)%%/g, (_, i) => codeBlocks[Number(i)]);
   };
+
+  const slugify = (text: string): string =>
+    text.toLowerCase().replace(/[^\w]+/g, '-').replace(/^-|-$/g, '');
 
   const escapeHtml = (text: string): string => {
     return text

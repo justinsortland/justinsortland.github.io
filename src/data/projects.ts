@@ -6,7 +6,7 @@ export const projects: Project[] = [
     slug: 'counterparty',
     title: 'Counterparty',
     description:
-      'AI-assisted permit review system for residential construction, built on a durable Postgres-backed job queue, concurrency-safe workers, and deterministic jurisdiction and rule resolution. Claude handles the semantic review step (verdicts, severity-rated issues, missing documents) against evidence and applicable rules the backend has already resolved.',
+      'An AI application that reviews residential permit documents and tracks issues across revisions. Independently built and deployed.',
     type: 'engineering',
     featured: true,
     priority: 1,
@@ -15,185 +15,140 @@ export const projects: Project[] = [
       'Next.js',
       'TypeScript',
       'PostgreSQL',
-      'Prisma',
-      'Supabase Auth',
-      'Supabase Storage',
       'Anthropic Claude',
-      'Tailwind CSS',
+      'Vercel',
       'Railway',
+      'Supabase',
+      'Prisma',
+      'Tailwind CSS',
       'Vitest',
+      'Playwright',
     ],
-    tags: ['Applied AI', 'Backend Systems', 'Full-Stack', 'Document Review', 'Workflow'],
-    highlights: [
-      'Review execution runs on a durable Postgres-backed job queue: workers claim jobs with FOR UPDATE SKIP LOCKED, retry with exponential backoff, and recover stale jobs, with no separate broker.',
-      'A deterministic layer resolves the governing authority (AHJ) and applicable jurisdiction rules before Claude ever runs, instead of asking the model to guess local law from an address.',
-      'A 12-case, human-reviewed evaluation harness with decomposed consistency metrics drove four rounds of prompt calibration, raising verdict accuracy from 56.7% to 76.7%.',
+    tags: ['Applied AI', 'Backend Systems', 'Full-Stack', 'Document Review'],
+    pillars: [
+      {
+        title: 'Findings with evidence',
+        body: 'Flags missing documents and conflicting details, and quotes the uploaded file behind each finding where it can.',
+      },
+      {
+        title: 'Reliable background reviews',
+        body: 'A PostgreSQL job queue handles retries and crash recovery, so slow model calls never block the app.',
+      },
+      {
+        title: 'Rules before the model',
+        body: 'Required documents and jurisdiction rules are resolved in code before Claude reviews the evidence.',
+      },
     ],
     github: 'https://github.com/justinsortland/counterparty',
+    website: 'https://counterparty.build',
+    demo: 'https://counterparty.build/demo',
+    video: 'https://www.youtube.com/watch?v=hC9Pf9LV-sg',
+    screenshot: {
+      src: '/images/counterparty-maple-street-compare.webp',
+      alt: 'Counterparty revision comparison for the Maple Street Backyard ADU sample: the verdict moves from Likely Reject to Conditional, with two issues resolved, two still open, and one new',
+      width: 1200,
+      height: 1520,
+      caption: 'Revision comparison in the interactive demo (fictional project)',
+    },
+    caseStudyScreenshot: {
+      src: '/images/counterparty-maple-street-compare-wide.webp',
+      alt: 'Counterparty revision comparison for the Maple Street Backyard ADU sample, showing a rear setback issue with quoted site plan evidence marked as no longer reported in revision 2',
+      width: 1920,
+      height: 1216,
+      caption: 'Revision comparison in the interactive demo (fictional project)',
+    },
     date: '2026-01-01',
     dateDisplay: '2026',
     problem:
-      'Permit review is document-heavy, jurisdiction-dependent, and opaque. Homeowners and small contractors rarely know what a plan checker is looking for, reviewers apply findings inconsistently with no audit trail, and there was no way to check whether an AI reviewer would give the same answer twice.',
+      "Homeowners and small contractors often can't tell what a plan checker will look for, so missing documents and conflicting details surface only after they submit. Each round of corrections is then hard to track against the last.",
     approach:
-      'Review execution moved off the request path onto a Postgres-backed job queue and a separate worker process. A deterministic layer resolves the governing jurisdiction, applicable rules, and document coverage before Claude ever runs, so the model is scoped to one job: interpreting evidence-grounded context against rules the backend already determined apply.',
+      'Counterparty checks labeled documents against a set list, applies sourced rules in code, and asks Claude to review the evidence. Every review is saved as its own revision, so users can see what was resolved, what is still open, and what is new.',
     results:
-      'A durable, concurrency-safe review pipeline with immutable per-revision snapshots and deterministic jurisdiction and rule resolution, checked against a 12-case human-reviewed evaluation harness. Four rounds of calibration raised verdict accuracy from 56.7% to 76.7%, with missing-document F1 and validation success both holding at 100% on every clean run.',
-    content: `## Links
+      'A deployed application with a public interactive demo. On an internal historical benchmark, prompt changes raised verdict accuracy from 56.7% to 76.7%. That measures agreement with my own reviewed labels, not production accuracy.',
+    content: `## What it does
 
-- **GitHub:** [github.com/justinsortland/counterparty](https://github.com/justinsortland/counterparty) — source code, README, and technical writeup
-- **Demo video:** [Watch on YouTube](https://www.youtube.com/watch?v=hC9Pf9LV-sg) — product walkthrough
-- **Live demo:** available on request
+Counterparty is an AI permit document review application for residential construction. I designed, built, and deployed it independently. A user describes a project, attaches labeled documents, and requests a review. Claude returns a verdict, issues ranked by severity, a list of missing documents, and suggested next steps.
 
-## What Counterparty Is
+Findings can quote the uploaded PDF or DOCX files, with text recognition as a fallback for scanned PDFs. After a revision, the comparison view shows which issues were resolved, which are still open, and which are new.
 
-Counterparty is a permit-review workflow simulator for residential construction. Users describe a project, attach labeled documents, and request a review; Claude plays the role of a residential plan checker for the stated jurisdiction and returns a structured verdict, a summary, severity-rated issues with cited evidence, and a list of missing documents. Users can revise a submission and re-request review to track progress across revisions.
+The [interactive demo](https://counterparty.build/demo) needs no account. It is read-only and uses fictional projects with hand-written reviews, so it shows how the product works rather than live model output. The [recorded walkthrough](https://www.youtube.com/watch?v=hC9Pf9LV-sg) is a short video tour.
 
-What started as a synchronous Next.js app calling Claude directly on the request path has since grown a durable backend: review execution now runs on a Postgres-backed job queue behind concurrency-safe workers, jurisdiction and rule applicability are resolved deterministically before the model ever runs, and the review pipeline is checked against a human-reviewed evaluation harness instead of spot-checked outputs.
-
-**Stack:** Next.js (App Router), TypeScript, PostgreSQL (Supabase), Prisma, Supabase Auth and Storage, Anthropic Claude, Tailwind CSS — deployed across Vercel (app) and Railway (worker).
-
-## The Problem
-
-Permit review is document-heavy, jurisdiction-dependent, and opaque. Homeowners and small contractors rarely know what a plan checker is actually looking for, and first submissions routinely get rejected for missing documents or overlooked local requirements. On the reviewer side, findings get applied inconsistently with no audit trail and no structured way to see how a submission changed between review cycles — and no way to check whether an AI reviewer would give the same answer twice.
-
-## System Architecture
-
-The product surface — submissions, artifacts, review history, compare, reports, templates — is still one Next.js application. What changed is everything between "request a review" and "get a review": that work moved off the request path onto a Postgres-backed queue and a separate worker process, with a deterministic resolution layer sitting in front of the model call.
+## Architecture
 
 \`\`\`
-Browser
-  │
+Next.js app (Vercel)
+  │  request a review
   ▼
-Next.js server action — requestReview()
-  (idempotent: reuses any job already QUEUED/RUNNING for the submission)
-  │
+Postgres job queue (Supabase)
+  │  claim one job
   ▼
-Postgres — ReviewJob queue (review_jobs table, same database as the app)
-  │
-  ▼
-Worker process (Railway, long-running) — claimNextReviewJob()
-  FOR UPDATE SKIP LOCKED — single-statement claim + transition to RUNNING
-  │
-  ▼
-processReviewJob()
-┌─ deterministic ──────────────────────────────────────────────┐
-│ • load the exact Submission snapshot this job targets          │
-│ • selectProfile() → one of 9 permit-type review profiles       │
-│ • resolve AHJ (Census geocode + curated FIPS mapping)          │
-│ • resolve Coastal Zone applicability (fail-closed GIS check)   │
-│ • selectRulePacks() → STATE + LOCAL rule packs, composed       │
-│ • computeCoverage() → confirmed / missing documents            │
-│ • buildEvidenceCatalog() → grounded, citable review context    │
-└─────────────────────────────────────────────────────────────┘
-  │
-  ▼
-Claude (Anthropic API, temperature 0) — the probabilistic step
-  returns structured JSON: verdict, summary, issues, missingDocs
-  │
-  ▼
-┌─ deterministic ──────────────────────────────────────────────┐
-│ • validateAndNormalize() — schema + evidence-reference check   │
-│ • one SERIALIZABLE transaction: Review + ReviewIssue +         │
-│   ReviewRulePack rows, submission.status update,               │
-│   ReviewJob → SUCCEEDED (ownership-guarded)                    │
-└─────────────────────────────────────────────────────────────┘
+Review worker (Railway)
+  1. Load project and files
+  2. Select the sourced rules
+  3. Check required documents
+  4. Ask Claude to review
+  5. Validate the response
+  6. Save the review
 \`\`\`
 
-There's no message broker and no microservices here — one Next.js app, one worker process, one Postgres database. The infrastructure decision that mattered was recognizing that AI review is long-running, unpredictable-latency work that doesn't belong inside a serverless request/response cycle, and giving it its own process boundary instead of adding infrastructure everywhere else.
+The web app and the worker run separately and share one Postgres database. There is no message broker and there are no microservices.
 
-## Building a Durable AI-Review Pipeline
+## Key engineering decisions
 
-The naive version of this feature calls Claude inside the request handler and writes the result when it returns. That's fine until a review takes fifteen seconds, or times out, or a user double-clicks "Request Review," or a deploy restarts mid-call. That work now happens at the queue layer instead of being left to chance.
+### Reviews run in the background
 
-**Idempotent enqueueing.** \`requestReview()\` checks for an existing \`QUEUED\` or \`RUNNING\` job before creating a new one, and \`enqueueReviewJob()\` additionally upserts on a unique \`idempotencyKey\`. A double-submit or a page refresh can't create two competing jobs for the same logical request.
+Model calls are slow and sometimes fail, so they don't belong inside a web request. Requesting a review adds a job to a Postgres table and returns immediately. Repeated clicks reuse the active job. Failed attempts are retried with increasing delays, up to three attempts, and then set aside where they can be investigated. If a worker dies mid-review, its job is recovered after 45 minutes.
 
-**Concurrency-safe claiming.** Workers claim jobs with \`FOR UPDATE SKIP LOCKED\`, in a single CTE-plus-\`UPDATE ... RETURNING\` statement rather than a \`SELECT\` followed by an \`UPDATE\`. That distinction matters: a plain select-then-update is a race, since two workers can both read the same "available" row before either has written a lock. \`SKIP LOCKED\` means a worker that finds a row already locked by another worker skips it and moves on, instead of blocking or double-processing it. Counterparty runs one worker today, but the claim logic is already safe for more than one.
+Using Postgres instead of adding Redis means one less service to run, and a review and its job status are saved in the same transaction. The cost is polling, and today a single worker handles one review at a time.
 
-**Bounded retries, not silent failure.** A failed attempt — an Anthropic error, a timeout, an invalid JSON response — goes back to \`QUEUED\` with exponential backoff (roughly 30 seconds, then 60, then 120, and so on, capped at 15 minutes), up to a \`maxAttempts\` limit (default 3), after which the job moves to \`DEAD_LETTER\` instead of disappearing silently. A worker never sleeps waiting on a specific retry; it just polls for the next eligible job and comes back to a delayed one once its \`availableAt\` time passes.
+### A late worker can't overwrite a newer result
 
-**Transactions stay short; the model call doesn't happen inside one.** The Anthropic call happens outside any database transaction — it is slow and unpredictable, and holding a transaction open around it would hold locks for no reason. Once the model responds, persisting the review, its issues, the submission status update, and the job's \`SUCCEEDED\` transition all happen together in one short \`SERIALIZABLE\` transaction.
+Workers claim jobs atomically, and each save checks that the worker still owns the job. If a save conflicts with another write, only the save is retried, not the model call.
 
-**Stale-job recovery with ownership fencing.** If a worker dies mid-job, its claimed job would otherwise stay \`RUNNING\` forever. A recovery pass reclaims jobs whose lock is older than 45 minutes. Every completion or failure path is guarded on \`id + lockedBy + attempts\`, not just job id — so a worker whose job was already reclaimed out from under it (slow, not actually dead) can't come back later and commit a stale result; its write simply matches zero rows.
+The guarantee is at most one saved review per job, not exactly one model call. If the worker crashes after Claude answers but before the save completes, the call is repeated and paid for again. Storing the raw answer first would close that gap.
 
-**Immutable, revision-scoped reviews.** Every review snapshots the exact submission state it evaluated — scope of work, artifacts, jurisdiction — at the moment the job actually ran. If a user uploads a new revision after requesting a review but before a worker gets to it, the worker still evaluates the revision it was asked about, not whatever the submission looks like by the time it runs. That invariant is what makes revision history, the compare view, and printable reports trustworthy: they always reflect what Claude actually saw, not what the submission happens to look like now.
+### Facts are settled in code, judgment goes to the model
 
-**A concurrency bug this surfaced.** Revision numbers were originally computed by reading the current maximum and adding one, which breaks under concurrent requests: two transactions can both read the same maximum before either commits. The fix lets Postgres enforce the invariant instead of application code: it computes the next revision number inside the same \`SERIALIZABLE\` transaction that writes the review, and if two transactions race on the same submission, Postgres aborts one of them (Prisma surfaces this as error \`P2034\`) instead of letting both silently succeed with the same number. The aborted transaction retries automatically, up to 3 attempts. The general lesson carried into the rest of the backend: a correctness invariant like "revision numbers are unique per submission" belongs at the database boundary, not in application code that assumes requests won't overlap.
+Which documents a project needs, and which rules apply to it, are questions with checkable answers. Required documents come from nine review profiles. Addresses go through the US Census geocoder and are matched to a small, human-reviewed list of permitting authorities. If the authority or coastal zone status can't be confirmed, it stays unknown instead of becoming a guess.
 
-## Making Jurisdiction Deterministic
+Claude then reviews the project against that evidence. The tradeoff is slow coverage growth, because every rule is sourced and reviewed by hand. In return, rule selection can be unit tested.
 
-Which rules apply to a submission used to be entirely the model's problem — jurisdiction was a free-text field, and Claude reasoned about local requirements from training knowledge with no way to check its work. That's fine for general review commentary, but it's the wrong place to put a decision like "does this address fall under Los Angeles County" or "is this project inside the Coastal Zone." Those are facts, not judgment calls, and Counterparty now resolves them before Claude is ever called.
+### Findings show where they came from
 
-\`\`\`
-address
-  → US Census Geocoder (state / county / place FIPS codes)
-  → AHJ resolution against a curated, human-reviewed mapping registry
-  → Coastal Zone GIS point-classification (fail-closed to UNKNOWN)
-  → rule-pack selection, gated on confirmed AHJ + applicability facts
-  → multi-pack composition (STATE, then LOCAL)
-  → grounded, citable evidence handed to Claude
-\`\`\`
+Document excerpts, missing documents, and sourced rules are displayed separately from code references the model suggests, which are labeled as unverified. Each review also keeps a copy of the project details it was based on, so later edits don't change past results.
 
-**AHJ resolution.** AHJ is short for authority having jurisdiction — the actual government office that reviews a permit, which is not always the obvious one. Counterparty geocodes the submission address through the US Census Geocoder and matches the returned FIPS codes, never the free-text place name, against a small, checked-in registry of human-reviewed mappings. Today that registry resolves two unincorporated Los Angeles County communities, Marina del Rey and East Los Angeles, to Los Angeles County as the governing authority; every other address resolves to state-level identity or stays unresolved rather than getting a guess. Getting the AHJ wrong means every downstream rule decision is wrong too, so this is exactly the kind of decision that shouldn't be left to a model's best guess from an address string.
+### Account deletion finishes across three systems
 
-**Coastal Zone gating.** One rule pack only applies outside the California Coastal Zone. Rather than asking Claude to reason about that, the backend queries a live Caltrans GIS layer with the submission's coordinates and stores the result as an explicit \`INSIDE\`, \`OUTSIDE\`, or \`UNKNOWN\` fact. The \`UNKNOWN\` state is real and propagates as unresolved — a missing or ambiguous GIS response is never silently treated as "outside" just because that happens to be the more permissive case. Rule selection treats \`UNKNOWN\` as a closed gate, the same as a confirmed \`INSIDE\`.
+Deleting an account has to clear authentication, database records, and stored files, and any of those can fail partway. Each step is safe to repeat, the worker retries until all are done, and a final sweep catches late uploads. I verified the full flow in production with a disposable account and an uploaded PDF.
 
-**Rule packs, composed, not concatenated.** Jurisdictional rules live as versioned, typed "rule packs" rather than paragraphs pasted into a prompt. Each rule carries a legal effect (an agency limit, an applicant entitlement, a project requirement), a source citation, and reviewer guidance on when it may actually support a finding. A review composes at most one \`STATE\` pack (currently two human-reviewed California ADU rules: a 4-ft setback ceiling and a 16/25-ft height floor) and one \`LOCAL\` pack (a Los Angeles County ADU/JADU rental-duration rule, gated on a confirmed LA County AHJ and a Coastal Zone status of \`OUTSIDE\`). Every applied pack is recorded per review, in order, so a "Rule packs" line on a review always reflects exactly what that specific execution used, not what the submission's jurisdiction happens to resolve to today.
+## Evaluation
 
-**Why the split matters.** The backend's job is to answer "which authority governs this, and which rules actually apply" — a question with a correct, look-up-able answer, not a guess. Claude's job is narrower and better suited to a language model: given this evidence and these applicable rules, does the submission comply. Keeping the first question out of the prompt makes the second one more reliable, and turns jurisdiction behavior into something that can be unit tested instead of only prompt-tuned.
+I built a test harness that runs the review pipeline against the real model on 12 synthetic cases. I reviewed the expected verdicts by hand, and each prompt version ran five times per case.
 
-**What's actually verified today.** The deterministic side of this chain has been checked against live external services, not only unit tests: a capped sanity run hit the real Census Geocoder and the real Caltrans Coastal Zone layer against two public addresses — a Marina del Rey waterfront park and an East Los Angeles public library — and correctly classified them \`INSIDE\` and \`OUTSIDE\`, respectively. Running that same East LA scenario all the way through the worker pipeline against a live Claude call is the planned next step for the LA County rule pack specifically; it hasn't happened yet. The geo/rule-resolution chain up to that point is verified against real government data sources; the full-pipeline model run is upcoming work, not a finished result.
+| Prompt version | Verdict accuracy |
+|---|---|
+| v5 (baseline) | 56.7% (34 of 60) |
+| v6 | 75.0% (45 of 60) |
+| v7 | 75.0% (45 of 60) |
+| v8 | 76.7% (46 of 60) |
 
-## Evaluation and Reliability
+Most of the gain came from one fix: the prompt had been treating missing documents as grounds for the harshest verdict. The first v8 run looked like a regression until I found that longer responses were being cut off. I raised the limit and reran it, and the table shows the clean run.
 
-Prompt changes to the reviewer used to be judged by reading a handful of outputs and deciding whether they looked reasonable. That doesn't scale and it doesn't catch regressions, so the project has a small, repeatable evaluation harness that runs the production review pipeline itself against a fixed benchmark.
+These numbers need context:
 
-**The benchmark.** 12 hand-authored synthetic cases, spanning all 9 production review profiles (ADU, new construction, remodel/addition, electrical, plumbing, mechanical, zoning, grading, and generic). Every judgment-dependent expected label — each verdict, and any missing-document label that required interpreting the scope of work — was manually reviewed against the project's own documented review semantics and tagged accordingly. This is an internal review against this project's own rules, not third-party or professional plan-checker validation. Each case runs 5 times at temperature 0: 60 correlated observations per run, not 60 independent examples.
+- This is an internal historical benchmark, not measured production accuracy. The labels reflect my own review, not a professional plan checker's, and the 60 runs are repeats of 12 cases.
+- The 76.7% result belongs to the v8 prompt. Production uses a different, later prompt that has no recorded score on this benchmark.
+- The remaining errors were concentrated in three cases with complete documents, where the model still flagged too much.
+- Real-model evaluations are run manually. Continuous integration runs only a mocked check of the harness.
 
-**Four rounds of prompt calibration.** The harness drove four rounds of calibration on the reviewer's system prompt:
+## Limitations
 
-| Metric | Baseline | After calibration |
-|---|---|---|
-| Verdict accuracy | 56.7% (34/60) | 76.7% (46/60) |
-| Production-validation success | 100% | 100% |
-| Missing-document F1 | 100% | 100% |
-| Verdict pairwise consistency | 96.7% | 96.7% |
+- Sourced rules cover two California ADU rules and one Los Angeles County ADU rule. Other reviews rely on the document list and AI analysis, so local requirements need to be confirmed separately.
+- Local authority lookup covers two areas of unincorporated Los Angeles County.
+- Each workspace supports one user.
+- Counterparty gives preliminary guidance. It isn't connected to a permitting authority, and a favorable result doesn't mean a permit will be approved.
 
-Verdict accuracy rose 20 points across the arc, mostly from one intervention: an early prompt version treated a genuinely missing document as automatic grounds for the harshest verdict, and the harness's own confusion matrix showed this was systematically over-escalating conditional cases to outright rejection. Fixing that one severity rule accounted for most of the gain; later rounds each produced smaller, well-understood improvements before calibration reached diminishing returns. Production has since moved to a reviewed reconstruction of the best-evidenced severity calibration from that arc, which hasn't been re-run through this exact benchmark as a new formal round — so 76.7% describes that calibration arc's final tested version, not a current, independently re-measured production score.
-
-**Missing-document F1 held at 100%** across every clean run, worth reading precisely: the model is handed a pre-computed "not yet confirmed" document list as part of its context, so this is largely a pipeline-propagation check — does the model correctly echo back data it was already given — rather than evidence of independent document reasoning.
-
-**An evaluation-infrastructure bug, caught by the harness itself.** One calibration run measured only 82% production-validation success, a sharp apparent regression. The cause wasn't the prompt: adding a new output field increased typical response length past a fixed token budget, truncating roughly one in five responses mid-JSON. Raising that budget and rerunning restored 100% validation success and the accuracy numbers above. It's a small story, but a useful one: evaluation infrastructure needs the same debugging discipline as production code, and a metric that looks like a model regression is sometimes a plumbing bug instead.
-
-**Consistency, decomposed.** A single blended consistency score originally read as close to 0%, which looked like the model barely agreeing with itself across repeated runs. Decomposing it into independent signals told a different story: verdict-level and missing-document-level consistency both held at 97–100%, meaning the model's underlying judgment was actually stable. The low blended number mostly reflected issue-level wording and categorization churn between runs — the same underlying finding, described differently — rather than the model changing its mind about the submission.
-
-**A known, bounded failure mode.** Every residual verdict error in the calibrated benchmark concentrates in 3 of the 12 cases, all "complete documentation" scenarios that should verdict as a clean approval: the model still tends to manufacture at least one significant issue rather than returning it. This has been a stable pattern across every prompt version tested — a specific, diagnosed problem, not an open-ended one.
-
-These are evaluation-harness baselines against a small, human-reviewed benchmark. They describe measured behavior on this benchmark, not production accuracy guarantees or a claim about real-world plan-checker agreement.
-
-## Engineering Decisions
-
-- **Deterministic orchestration around a probabilistic model.** Queueing, retries, concurrency control, idempotency, revision identity, jurisdiction and rule resolution, and persistence are all ordinary backend code with unit tests behind them. Claude is scoped to exactly one step — interpreting evidence-grounded context against rules the backend already determined apply — which keeps the one genuinely non-deterministic part of the system as small and inspectable as possible.
-- **Invariants belong at the database boundary, not in application code.** The revision-number race and the ownership-guarded job transitions (\`id + lockedBy + attempts\` on every fail, retry, and complete path) both follow the same principle: don't trust application code to prevent a race the database can prevent for you.
-- **Snapshots over live joins.** Reviews store the submission state they evaluated, not a foreign key to the current submission. Editing a submission afterward can never retroactively change what a past review says it saw.
-- **A worker process, not more infrastructure.** The queue is a plain Postgres table in the same database as the app — no Redis, no message broker. The infrastructure decision that actually mattered was giving long-running, unpredictable-latency AI calls their own process (a long-lived worker on Railway) instead of running them inside short-lived serverless functions on Vercel.
-- **Separate "verified" from "model-generated" everywhere it's shown.** Evidence resolved from something Counterparty actually supplied — a document excerpt, a jurisdiction rule, a scope fact — is rendered distinctly from a code reference, which is free-form, unverified model text labeled as such. The UI never blurs the two.
-
-## What's Still There
-
-The product surface this backend work sits underneath hasn't gone away:
-
-- Submission management with full revision history, and a compare view for resolved, persistent, and newly introduced issues and missing documents across revisions
-- Structured AI review — verdict, severity-rated issues, missing documents, and cited evidence — with a "what to do next" remediation suggestion per issue
-- PDF and DOCX text extraction, with an OCR fallback for scanned PDFs, so reviews can cite actual document excerpts rather than only artifact labels
-- Printable, per-revision reports
-- Reusable submission templates
-- Supabase-backed authentication and Postgres-backed application state
-
-## Current State and What's Next
-
-Counterparty runs as a deployed, end-to-end system: Vercel for the Next.js app, a long-running worker on Railway, and Supabase for Postgres, auth, and file storage. It's a working prototype and a considerably more serious piece of backend engineering than the original synchronous version — not a production service handling real permit traffic, and the evaluation numbers above should be read as benchmark baselines, not accuracy guarantees.
-
-Planned next: the East LA rental-duration rule's first live-model integration test through the full worker pipeline; broader AHJ and rule-pack coverage beyond the current California ADU pilot; photo and image content understanding for artifacts OCR can't recover as text; and multi-user workspace support, for which the underlying membership schema is already in place.
+Next, I plan to add broader jurisdiction coverage, image understanding, and shared workspaces. The [technical writeup](https://github.com/justinsortland/counterparty/blob/main/docs/TECHNICAL_WRITEUP.md) covers the implementation in more depth.
 `,
   },
 
@@ -201,25 +156,25 @@ Planned next: the East LA rental-duration rule's first live-model integration te
   {
     slug: 'spactivity',
     title: 'SPACtivity: Northwestern Gym Discovery and Traffic Visualization',
+    shortTitle: 'SPACtivity',
     description:
-      'A Flutter mobile app prototype for checking Northwestern gym traffic, facilities, equipment, and hours.',
+      'A Flutter app prototype that helps Northwestern students compare gym traffic, facilities, and equipment.',
     type: 'engineering',
     featured: true,
-    priority: 2,
+    priority: 3,
     voxelZone: 'spactivity-gym',
     technologies: [
       'Flutter',
       'Dart',
       'Provider',
-      'Google Maps',
       'FL Chart',
-      'Python',
+      'Google Maps',
+      'Apple Maps',
     ],
     tags: ['Mobile', 'Flutter', 'Data Visualization', 'Prototype'],
     highlights: [
-      'Flutter app with gym discovery, traffic visualization, equipment browsing, favorites, dark mode, and map directions in one interface',
-      'Traffic charts used live Northwestern gym data where available, supplemented by estimated fallback values when historical coverage was sparse',
-      'Provider-managed state across gym, facility, equipment, favorites, and theme layers with reusable screen and model architecture',
+      'Combined gym and facility discovery, equipment browsing, favorites, and Google Maps and Apple Maps directions in one Flutter app',
+      'Traffic charts used live gym data where available and estimated fallback values where historical coverage was sparse',
     ],
     github: 'https://github.com/justinsortland/spactivity',
     date: '2023-06-01',
@@ -227,7 +182,7 @@ Planned next: the East LA rental-duration rule's first live-model integration te
     problem:
       'Northwestern students often choose between multiple gyms without a clean view of current conditions or facility details. A student might care about whether a gym is crowded, whether it has the right equipment, whether it is open, or how far away it is.',
     approach:
-      'Built a Flutter app with structured pages for gyms, facilities, equipment, favorites, settings, and search. Traffic visualization used live gym data where available and estimated fallback values when coverage was sparse. Provider handled state for gyms, equipment, facilities, favorites, and theme settings.',
+      'Built a Flutter app with structured pages for gyms, facilities, equipment, favorites, settings, and search. Traffic visualization used live gym data where available and estimated fallback values when coverage was sparse. Provider managed favorites and dark mode.',
     results:
       'A working mobile prototype connecting a real campus use case to a structured Flutter application, covering gym discovery, traffic visualization, equipment browsing, maps, favorites, and dark mode.',
     content: `## Overview
@@ -250,13 +205,13 @@ The traffic visualization used live gym traffic data where available, supplement
 
 ## Implementation
 
-The app was organized around reusable screens, model objects, and state notifiers. Provider handled app state for favorites, theme settings, gym data, equipment data, and facility data. Google Maps integration supported location context and directions. FL Chart was used for traffic visualizations.
+The app was organized around reusable screens and model objects. Provider managed app state through four \`ChangeNotifier\` classes for gym favorites, equipment favorites, facility favorites, and dark mode. Gym hours and facility information came from Northwestern RecWell's published schedules, encoded in Dart data files, and the app switched to special schedules (finals week, breaks, intersessions) automatically. Google Maps and Apple Maps deep links opened directions to each gym and facility. FL Chart was used for traffic visualizations.
 
 Gym detail pages included traffic views, hours, descriptions, equipment, amenities, and map actions. Facility and equipment pages let users browse recreation options beyond a single gym list. Favorites and dark mode made the app feel more like a usable student product than a static class demo.
 
 **Stack**
 
-\`Flutter\` \`Dart\` \`Provider\` \`Google Maps\` \`FL Chart\`
+\`Flutter\` \`Dart\` \`Provider\` \`FL Chart\` \`Google Maps\` \`Apple Maps\`
 
 ## Data Note
 
@@ -276,7 +231,7 @@ It also taught me to be careful with incomplete real-world data. Live data is us
 
 ## Next Steps
 
-If I revisited SPACtivity, I would modernize the Flutter dependencies, clean up the data layer, and separate live traffic ingestion from fallback estimation more clearly. I would also replace the fallback estimation logic with a formal time-series baseline such as SARIMA and compare it against simpler rolling-average and day-of-week baselines. A stronger version of the project would include a small backend, clearer data provenance, and an evaluation page showing how well each traffic estimate matched observed gym usage.
+If I revisited SPACtivity, I would replace the estimated fallback values with a more systematic data collection approach, ideally a live occupancy feed or a structured survey method that produces reproducible numbers. I would also normalize the equipment data model so gyms reference a shared equipment list, move from manual \`Navigator\` calls to \`go_router\` for typed navigation, and add widget tests for the hours logic and chart data generation.
 `,
   },
 
@@ -288,7 +243,7 @@ If I revisited SPACtivity, I would modernize the Flutter dependencies, clean up 
       'A training comparison of SAM-wrapped AdamW against a standard AdamW baseline on VisionMamba-tiny across MNIST, CIFAR-10, and CIFAR-100.',
     type: 'research',
     featured: true,
-    priority: 3,
+    priority: 2,
     voxelZone: 'ml-lab',
     technologies: [
       'Python',
@@ -301,14 +256,21 @@ If I revisited SPACtivity, I would modernize the Flutter dependencies, clean up 
     ],
     tags: ['ML Research', 'Optimization', 'State Space Models', 'Vision'],
     highlights: [
-      'Modified the VisionMamba training pipeline to support SAM\'s two-step optimizer update pattern across sam.py, main.py, and engine.py',
-      'Ran six model runs across MNIST, CIFAR-10, and CIFAR-100 comparing SAM-wrapped AdamW against a standard AdamW baseline',
-      'CIFAR-100 top-1 accuracy improved from 71.36% to 75.13% with SAM; benefit was absent on simpler datasets',
+      'CIFAR-100 top-1 accuracy improved from 71.36% to 75.13% with SAM',
+      'Modified the VisionMamba training pipeline to support SAM\'s two-step optimizer update',
     ],
+    comparison: {
+      caption: 'Top-1 accuracy, one run per configuration',
+      columns: ['Dataset', 'AdamW', 'SAM', 'Change'],
+      rows: [
+        ['CIFAR-100', '71.36%', '75.13%', '+3.77 pp'],
+        ['CIFAR-10', '97.37%', '97.05%', '-0.32 pp'],
+      ],
+    },
     github: undefined,
     paper: undefined,
     date: '2024-10-01',
-    dateDisplay: 'Oct 2024 – Dec 2024',
+    dateDisplay: 'Oct 2024 – Jun 2025',
     problem:
       'VisionMamba applies state-space modeling to image classification. SAM is an optimizer designed to favor flatter loss regions and has shown generalization improvements for Vision Transformers, but it was not clear whether those gains would carry over to an SSM-based architecture or whether they would depend on task difficulty.',
     approach:
@@ -358,7 +320,7 @@ On CIFAR-100, training loss stayed slightly higher with SAM while test loss was 
 
 ## What I Learned
 
-The main takeaway is that optimizer choice should be evaluated against task difficulty. SAM added roughly double the training time but the improvement only appeared on the hardest dataset. On CIFAR-10 and MNIST the extra cost was not justified.
+The main takeaway is that optimizer choice should be evaluated against task difficulty. SAM roughly doubled the training time. It improved CIFAR-100 accuracy, but on CIFAR-10 accuracy dropped slightly, so the extra cost was not justified there. The MNIST result is unverified, so I don't draw a conclusion from it.
 
 Integrating SAM into an existing training loop requires care. The two-step update is not a drop-in replacement for a single \`optimizer.step()\` call. The perturbation, second gradient computation, weight restore, and final update each need to happen in the right sequence, and gradient zeroing has to be handled correctly between steps.
 
@@ -382,26 +344,25 @@ This was a course research project. Each configuration used a single run, so the
     slug: 'social-me',
     title: 'Social Me',
     description:
-      'A Chrome extension prototype for comparing Reddit gaming profiles with LLM-generated interest summaries. Built as a 3-person class team project; my contribution was the Chrome extension frontend.',
+      'A Chrome extension prototype that compares Reddit gaming profiles using LLM-generated summaries. I built the extension frontend on a three-person class team.',
     type: 'engineering',
     featured: false,
     priority: 4,
     voxelZone: 'ml-lab',
     technologies: [
       'JavaScript',
-      'HTML',
-      'CSS',
       'Chrome Extension API',
       'Flask',
       'Python',
-      'PRAW',
       'GPT-4o',
+      'PRAW',
+      'HTML',
+      'CSS',
     ],
     tags: ['Applied AI', 'Browser Extension', 'Social Computing', 'Prototype'],
     highlights: [
-      'Chrome extension detects whether the active Reddit tab is a user profile or subreddit page and adjusts the popup UI and request flow accordingly.',
-      'Backend scrapes Reddit post history via PRAW, sends it to GPT-4o to extract structured interest profiles (games, genres, non-gaming interests), and returns qualitative similarity matches.',
-      'Archived class prototype; similarity matching is LLM-delegated, not algorithmic. Not deployed beyond a local development setup.',
+      'Built the Chrome extension frontend for a three-person class project, with a page-aware popup for Reddit profiles and subreddits',
+      'The Flask backend scraped post history with PRAW and used GPT-4o to extract interest profiles and qualitative matches',
     ],
     github: 'https://github.com/sarahfazio/CS338',
     date: '2024-10-01',

@@ -7,8 +7,30 @@ const config: Config = {
     './src/app/**/*.{js,ts,jsx,tsx,mdx}',
   ],
   darkMode: 'class',
+  // Apply hover styles only where hovering exists, so they don't stick after a tap
+  future: { hoverOnlyWhenSupported: true },
   theme: {
     extend: {
+      // `touch:` targets touch-only devices (no hover, coarse pointer).
+      screens: {
+        touch: { raw: '(hover: none) and (pointer: coarse)' },
+      },
+      // Text-only scale: 100 headings, 200 strong body, 300 body, 400 and below
+      // secondary. Every step meets WCAG AA on graph-700 to graph-900.
+      // Backgrounds and borders keep the original palette values.
+      textColor: {
+        graph: {
+          100: '#f1f1f6',
+          200: '#d6d6e1',
+          300: '#b9b9c9',
+          400: '#9a9aae',
+          500: '#8c8ca1',
+          600: '#8c8ca1',
+        },
+        violet: {
+          DEFAULT: '#b06af8',
+        },
+      },
       colors: {
         // Core palette - research lab aesthetic
         graph: {

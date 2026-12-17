@@ -1,58 +1,42 @@
 import Link from 'next/link';
 import { getProjects } from '@/lib/content';
+import { CATEGORY_LABEL } from '@/lib/types';
 import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/site';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
+  path: '/projects/',
   title: 'Projects',
-  description: 'Research and engineering projects exploring graph neural networks and ML.',
-};
+  description: 'Engineering and research projects by Justin Sortland, including Counterparty, an AI-powered permit review platform.',
+});
 
 export default async function ProjectsPage() {
   const projects = await getProjects();
 
   return (
-    <div className="min-h-screen bg-graph-900 pt-24 pb-16">
+    <div className="min-h-screen bg-graph-900 pt-28 pb-20">
       <div className="section-container">
-        <div className="mb-12">
-          <h1 className="section-title">Projects</h1>
-          <p className="section-subtitle">
-            Research and engineering work exploring graph algorithms and machine learning.
-          </p>
-        </div>
+        <h1 className="section-title mb-9">Projects</h1>
 
-        <div className="grid md:grid-cols-2 gap-6">
+        <ul className="border-t border-graph-600">
           {projects.map((project) => (
-            <Link
-              key={project.slug}
-              href={`/projects/${project.slug}`}
-              className="group glass-card-hover overflow-hidden"
-            >
-              <div className="relative h-48 bg-graph-700/50 overflow-hidden">
-                <div className="absolute inset-0 bg-gradient-to-br from-accent/20 via-violet/10 to-transparent" />
-                <div className="absolute inset-0 bg-grid opacity-20" />
-                
-                <div className="absolute top-4 left-4 flex gap-2">
-                  <span className={`tag ${project.type === 'research' ? 'tag-violet' : 'tag-accent'}`}>
-                    {project.type}
-                  </span>
+            <li key={project.slug} className="border-b border-graph-600">
+              <Link href={`/projects/${project.slug}`} className="row-grid group py-8">
+                <div className="row-label mb-3 md:mb-0 md:pt-1 flex gap-x-3 md:block text-sm text-graph-400">
+                  <p className="font-medium text-graph-200">{project.dateDisplay}</p>
+                  <p className="md:mt-1">{CATEGORY_LABEL[project.type]}</p>
                 </div>
-              </div>
-
-              <div className="p-6">
-                <h2 className="font-display text-xl font-semibold text-graph-100 mb-2 group-hover:text-accent transition-colors">
-                  {project.title}
-                </h2>
-                <p className="text-graph-400 mb-4">{project.description}</p>
-
-                <div className="flex flex-wrap gap-2">
-                  {project.technologies.slice(0, 5).map((tech) => (
-                    <span key={tech} className="tag text-2xs">{tech}</span>
-                  ))}
+                <div className="row-content">
+                  <h2 className="font-display text-xl md:text-2xl font-semibold leading-tight text-graph-100 group-hover:text-accent transition-colors">
+                    {project.title}
+                  </h2>
+                  <p className="mt-3 max-w-2xl text-base leading-relaxed text-graph-300">{project.description}</p>
+                  <p className="mt-3 text-sm text-graph-400">{project.technologies.slice(0, 5).join(', ')}</p>
                 </div>
-              </div>
-            </Link>
+              </Link>
+            </li>
           ))}
-        </div>
+        </ul>
       </div>
     </div>
   );

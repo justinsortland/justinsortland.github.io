@@ -27,7 +27,7 @@ export default function NotFound() {
         
         <h1 className="font-display text-6xl font-bold text-graph-100 mb-4">404</h1>
         <p className="text-xl text-graph-400 mb-8">
-          This node doesn't exist in the graph.
+          This page doesn&apos;t exist.
         </p>
         
         <div className="flex flex-wrap items-center justify-center gap-4">

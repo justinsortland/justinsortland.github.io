@@ -1,3 +1,7 @@
+import { experience } from './experience';
+import { courseTracks } from './classes';
+import { skillGroups } from './skills';
+
 export interface PanelSection {
   heading?: string;
   /** Secondary label shown below heading, e.g. a role name */
@@ -13,76 +17,83 @@ export interface BuildingPanel {
   id: string;
   title: string;
   subtitle: string;
-  /** Top-level date or range for project panels, e.g. "2026" or "Jun 2023 – Sep 2024" */
+  /** Top-level date or range for project panels, e.g. "2026" or "Oct 2024 – Jun 2025" */
   date?: string;
   accentColor: string;
   sections: PanelSection[];
   ctaLabel: string;
   ctaTarget: string; // CSS selector, e.g. "#projects"
+  /** External links shown above the CTA; the first is emphasized */
+  links?: { label: string; href: string }[];
 }
 
 export const PANEL_DATA: Record<string, BuildingPanel> = {
   'counterparty-tower': {
     id: 'counterparty-tower',
     title: 'Counterparty',
-    subtitle: 'Applied-AI Document Review',
+    subtitle: 'AI Permit Document Review',
     date: '2026',
     accentColor: '#00d4ff',
     sections: [
       {
         heading: 'Overview',
-        body: 'Full-stack applied-AI platform for permit and document review. Reviewers upload documents, Claude classifies every issue by severity, and the app tracks revision history across submissions with side-by-side comparison and printable reports.',
+        body: 'An AI permit document review application, independently built and deployed. It flags missing documents and conflicting details, backs findings with evidence, and tracks issues across revisions.',
       },
       {
         heading: 'Tech Stack',
-        tags: ['Next.js', 'TypeScript', 'Prisma', 'Supabase', 'Claude / Anthropic', 'PostgreSQL', 'Tailwind CSS'],
+        tags: ['Next.js', 'TypeScript', 'PostgreSQL', 'Anthropic Claude', 'Vercel', 'Railway', 'Supabase'],
       },
       {
         heading: 'Highlights',
         bullets: [
-          'Claude API extracts every issue and classifies it as critical, major, or minor, producing a structured checklist instead of unstructured annotations',
-          'Side-by-side view with synchronized scroll; revision history tracks how each issue changes across resubmissions',
-          'Printable reports render the full severity-graded review as a clean, shareable document in one click',
+          'Public interactive demo with sample projects, no sign-up needed.',
+          'Background reviews run on a PostgreSQL job queue with retries and crash recovery.',
+          'Document checks and jurisdiction rules are resolved in code before the model runs.',
+          'Verdict accuracy rose from 56.7% to 76.7% on an internal historical benchmark of 12 human-reviewed cases. This does not measure production accuracy.',
         ],
       },
     ],
     ctaLabel: 'View all projects →',
     ctaTarget: '#projects',
+    links: [
+      { label: 'Try Interactive Demo ↗', href: 'https://counterparty.build/demo' },
+      { label: 'Visit Website ↗', href: 'https://counterparty.build' },
+    ],
   },
 
   'spactivity-gym': {
     id: 'spactivity-gym',
     title: 'SPACtivity',
-    subtitle: 'Gym Traffic Predictor',
-    date: 'Jun 2023 – Sep 2024',
+    subtitle: 'Gym Discovery App',
+    date: '2023',
     accentColor: '#a855f7',
     sections: [
       {
         heading: 'Overview',
-        body: "Full-stack mobile app that predicts and visualizes gym traffic at Northwestern's SPAC facility, letting users pick a time to go before it gets crowded.",
+        body: 'A Flutter mobile app prototype for Northwestern students, featuring gym traffic visualization, facility discovery, equipment browsing, favorites, and map directions.',
       },
       {
         heading: 'Tech Stack',
-        tags: ['Flutter', 'Dart', 'Python', 'AWS Lambda', 'AWS RDS', 'AWS S3', 'PostgreSQL'],
+        tags: ['Flutter', 'Dart', 'Provider', 'FL Chart', 'Google Maps', 'Apple Maps'],
       },
       {
         heading: 'Highlights',
         bullets: [
-          'Time-series occupancy model trained on historical gym entry data, served via AWS Lambda REST API',
-          'Flutter mobile app with interactive traffic visualization showing predicted vs. historical occupancy across the day',
-          'AWS RDS (PostgreSQL) stores entry data; Lambda serves predictions on-demand; S3 hosts model artifacts',
+          'Gym pages show regular and special-schedule hours, amenities, equipment, and a traffic chart by hour or day of week',
+          'Traffic charts used live gym data where available and estimated fallback values where historical coverage was sparse',
+          'Favorites and dark mode managed with Provider; Google Maps and Apple Maps deep links for directions',
         ],
       },
     ],
-    ctaLabel: 'View all projects →',
-    ctaTarget: '#projects',
+    ctaLabel: 'View selected projects →',
+    ctaTarget: '#selected-projects',
   },
 
   'ml-lab': {
     id: 'ml-lab',
     title: 'ML Research Lab',
     subtitle: 'SAM Optimization Research',
-    date: 'Oct 2024 – Dec 2024',
+    date: 'Oct 2024 – Jun 2025',
     accentColor: '#f59e0b',
     sections: [
       {
@@ -98,12 +109,12 @@ export const PANEL_DATA: Record<string, BuildingPanel> = {
         bullets: [
           'Integrated the SAM optimizer (dual forward-backward perturbation) into the VisionMamba training pipeline as a drop-in for AdamW',
           'Controlled ablations on MNIST, CIFAR-10, and CIFAR-100 with matched hyperparameters',
-          'CIFAR-100 Top-1 improved from 71.36% to 75.13% (+3.77% over AdamW baseline)',
+          'CIFAR-100 Top-1 improved from 71.36% to 75.13% (+3.77 percentage points over the AdamW baseline)',
         ],
       },
     ],
-    ctaLabel: 'View all projects →',
-    ctaTarget: '#projects',
+    ctaLabel: 'View selected projects →',
+    ctaTarget: '#selected-projects',
   },
 
   'experience-office': {
@@ -111,84 +122,28 @@ export const PANEL_DATA: Record<string, BuildingPanel> = {
     title: 'Experience',
     subtitle: 'Work History',
     accentColor: '#3b82f6',
-    sections: [
-      {
-        heading: 'Northern Trust',
-        subheading: 'Software Engineer',
-        date: 'Jul 2025 – Mar 2026',
-        body: 'Full-time software engineer building internal data tools and Snowflake infrastructure for the Asset Management technology group.',
-        bullets: [
-          'Built two Snowflake Streamlit apps: client onboarding and data-refresh settings management',
-          'Added input validation and quality checks to prevent bad data across both apps',
-          'Implemented query result caching and recent-activity views to speed up troubleshooting',
-        ],
-      },
-      {
-        heading: 'Northwestern University',
-        subheading: 'Research Assistant',
-        date: 'Oct 2024 – Dec 2024',
-        body: 'ML research studying the effect of Sharpness-Aware Minimization on state-space vision models.',
-        bullets: [
-          'Integrated SAM optimizer into the VisionMamba training pipeline',
-          'CIFAR-100 Top-1 improved from 71.36% to 75.13% vs. AdamW baseline',
-        ],
-      },
-      {
-        heading: 'Northern Trust',
-        subheading: 'Software Engineering Intern',
-        date: 'Jun 2024 – Aug 2024',
-        body: 'Data engineering internship building notification infrastructure and Snowflake pipelines.',
-        bullets: [
-          'Built a Python notification framework for alerting on-call teams during Snowflake outage events',
-          'Wrote Airflow DAGs for automated data sanitization and publishing workflows',
-        ],
-      },
-      {
-        heading: 'Northwestern University',
-        subheading: 'Teaching Assistant',
-        date: 'Mar 2024 – Jun 2024',
-        body: 'TA for undergraduate CS courses.',
-        bullets: [
-          'Held weekly office hours and answered questions on Piazza',
-          'Reviewed student code and gave feedback on correctness, style, and design',
-        ],
-      },
-    ],
+    sections: experience.map((e) => ({
+      heading: e.company,
+      subheading: e.role,
+      date: e.period,
+      body: e.description,
+      // Panels render plain text, so drop the emphasis markers
+      bullets: e.highlights.map((h) => h.replace(/\*\*/g, '')),
+    })),
     ctaLabel: 'See full experience →',
     ctaTarget: '#experience',
   },
 
   'classes-library': {
     id: 'classes-library',
-    title: 'Classes',
-    subtitle: 'Northwestern CS Curriculum',
+    title: 'Coursework',
+    subtitle: 'Northwestern University',
     accentColor: '#7c3aed',
-    sections: [
-      {
-        heading: 'Systems',
-        bullets: [
-          'CS 343: Operating Systems',
-          'CS 345: Distributed Systems',
-          'CS 340: Computer Networking',
-        ],
-      },
-      {
-        heading: 'Theory & Algorithms',
-        bullets: [
-          'CS 336: Analysis of Algorithms',
-          'CS 462: Foundations of Quantum Computing and Quantum Information',
-        ],
-      },
-      {
-        heading: 'Machine Learning',
-        bullets: [
-          'CS 349: Machine Learning',
-          'CS 496: Deep Learning',
-          'CS 395: Probabilistic Graphical Models',
-        ],
-      },
-    ],
-    ctaLabel: 'Browse all classes →',
+    sections: courseTracks.map((t) => ({
+      heading: t.label,
+      bullets: t.courses.map((c) => `${c.code}: ${c.title}`),
+    })),
+    ctaLabel: 'View coursework →',
     ctaTarget: '#classes',
   },
 
@@ -197,26 +152,9 @@ export const PANEL_DATA: Record<string, BuildingPanel> = {
     title: 'Skills',
     subtitle: 'Technical Toolkit',
     accentColor: '#ea580c',
-    sections: [
-      {
-        heading: 'Full-Stack',
-        tags: ['TypeScript', 'React', 'Next.js', 'Node.js', 'PostgreSQL', 'REST', 'GraphQL'],
-      },
-      {
-        heading: 'Data & Backend',
-        tags: ['Python', 'FastAPI', 'Kafka', 'Redis', 'Docker', 'SQL', 'Spark'],
-      },
-      {
-        heading: 'ML & Research',
-        tags: ['PyTorch', 'scikit-learn', 'CUDA', 'Hugging Face', 'NumPy', 'Pandas'],
-      },
-      {
-        heading: 'Mobile & Product',
-        tags: ['React Native', 'Expo', 'Firebase', 'Figma', 'Git', 'CI/CD'],
-      },
-    ],
-    ctaLabel: 'Learn more about me →',
-    ctaTarget: '#intro',
+    sections: skillGroups.map((g) => ({ heading: g.name, tags: g.skills })),
+    ctaLabel: 'Go to skills section →',
+    ctaTarget: '#skills',
   },
 
   'contact-portal': {
@@ -227,12 +165,12 @@ export const PANEL_DATA: Record<string, BuildingPanel> = {
     sections: [
       {
         heading: "Let's Connect",
-        body: "I'm open to new opportunities in software engineering and ML. Whether it's about a role, a project, or just to chat, I'd love to hear from you.",
+        body: "I'm looking for software engineering and applied AI roles where I can build products, work on challenging technical problems, and take ownership of features from design through deployment.",
       },
       {
         heading: 'Find Me At',
         bullets: [
-          'Email: justinsortland2025@u.northwestern.edu',
+          'Email: jssortland20@gmail.com',
           'GitHub: github.com/justinsortland',
           'LinkedIn: linkedin.com/in/justinsortland',
         ],
