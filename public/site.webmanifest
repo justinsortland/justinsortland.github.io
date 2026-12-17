@@ -1,7 +1,7 @@
 {
-  "name": "YOUR NAME - Portfolio",
-  "short_name": "YN Portfolio",
-  "description": "Graph-minded ML builder exploring AI and mathematical optimization",
+  "name": "Justin Sortland",
+  "short_name": "Justin Sortland",
+  "description": "Software engineer building AI applications and the infrastructure behind them.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#0a0a0f",

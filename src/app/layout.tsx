@@ -5,8 +5,8 @@ import { Space_Grotesk } from 'next/font/google';
 import './globals.css';
 import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
-import { ThemeProvider } from '@/components/ThemeProvider';
 import { SkipToContent } from '@/components/SkipToContent';
+import { DEFAULT_DESCRIPTION, DEFAULT_TITLE, SITE_URL, pageMetadata } from '@/lib/site';
 
 const spaceGrotesk = Space_Grotesk({
   subsets: ['latin'],
@@ -14,38 +14,21 @@ const spaceGrotesk = Space_Grotesk({
   display: 'swap',
 });
 
+const defaults = pageMetadata({ path: '/' });
+
 export const metadata: Metadata = {
-  metadataBase: new URL('https://justinsortland.github.io'),
+  metadataBase: new URL(SITE_URL),
   title: {
-    default: 'Justin Sortland | Software Engineer',
+    default: DEFAULT_TITLE,
     template: '%s | Justin Sortland',
   },
-  description: 'Portfolio of Justin Sortland — Northwestern CS, full-stack engineer building applied-AI, ML, and data-driven products.',
+  description: DEFAULT_DESCRIPTION,
   keywords: ['software engineering', 'machine learning', 'applied AI', 'full-stack', 'Next.js', 'Python', 'Northwestern'],
   authors: [{ name: 'Justin Sortland' }],
   creator: 'Justin Sortland',
-  openGraph: {
-    type: 'website',
-    locale: 'en_US',
-    url: 'https://justinsortland.github.io',
-    siteName: 'Justin Sortland',
-    title: 'Justin Sortland | Software Engineer',
-    description: 'Full-stack engineer building applied-AI, ML, and data-driven products. Northwestern CS.',
-    images: [
-      {
-        url: '/og-image.png',
-        width: 1200,
-        height: 630,
-        alt: 'Justin Sortland — Software Engineer',
-      },
-    ],
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'Justin Sortland | Software Engineer',
-    description: 'Full-stack engineer building applied-AI, ML, and data-driven products. Northwestern CS.',
-    images: ['/og-image.png'],
-  },
+  // Defaults for pages without their own; each page sets its canonical URL through pageMetadata()
+  openGraph: defaults.openGraph,
+  twitter: defaults.twitter,
   robots: {
     index: true,
     follow: true,
@@ -68,7 +51,7 @@ export default function RootLayout({
     <html
       lang="en"
       className={`dark ${GeistSans.variable} ${GeistMono.variable} ${spaceGrotesk.variable}`}
-      suppressHydrationWarning
+      style={{ colorScheme: 'dark' }}
     >
       <head>
         <link rel="icon" href="/favicon.ico" sizes="any" />
@@ -78,20 +61,14 @@ export default function RootLayout({
         <meta name="theme-color" content="#0a0a0f" />
       </head>
       <body className="min-h-screen bg-graph-900 font-sans antialiased">
-        <ThemeProvider
-          attribute="class"
-          defaultTheme="dark"
-          disableTransitionOnChange
-        >
-          <SkipToContent />
-          <div className="relative flex min-h-screen flex-col">
-            <Header />
-            <main id="main-content" className="flex-1">
-              {children}
-            </main>
-            <Footer />
-          </div>
-        </ThemeProvider>
+        <SkipToContent />
+        <div className="relative flex min-h-screen flex-col">
+          <Header />
+          <main id="main-content" className="flex-1">
+            {children}
+          </main>
+          <Footer />
+        </div>
       </body>
     </html>
   );

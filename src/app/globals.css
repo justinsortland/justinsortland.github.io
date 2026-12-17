@@ -19,6 +19,12 @@
 
   html {
     scroll-behavior: smooth;
+    /* Sections have their own top padding; headings inside articles need the header's height */
+    scroll-padding-top: 1.5rem;
+  }
+
+  article h2[id] {
+    scroll-margin-top: 5rem;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -69,35 +75,18 @@
 }
 
 @layer components {
-  /* Glass card effect */
-  .glass-card {
-    @apply bg-graph-800/60 backdrop-blur-xl border border-graph-700/50 rounded-xl;
-    box-shadow: 
-      0 4px 24px rgba(0, 0, 0, 0.2),
-      inset 0 1px 0 rgba(255, 255, 255, 0.05);
-  }
-
-  .glass-card-hover {
-    @apply glass-card transition-all duration-300;
-  }
-
-  .glass-card-hover:hover {
-    @apply border-accent/30 shadow-glow;
-    transform: translateY(-2px);
-  }
-
   /* Button styles */
   .btn-primary {
-    @apply inline-flex items-center justify-center px-6 py-3 rounded-lg font-medium
+    @apply inline-flex items-center justify-center px-5 py-3 rounded-lg text-[15px] font-medium whitespace-nowrap
            bg-accent text-graph-900 transition-all duration-200
-           hover:bg-accent-dim hover:shadow-glow
+           hover:bg-accent-dim
            focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 
            focus-visible:ring-offset-graph-900;
   }
 
   .btn-secondary {
-    @apply inline-flex items-center justify-center px-6 py-3 rounded-lg font-medium
-           border border-graph-600 text-graph-200 transition-all duration-200
+    @apply inline-flex items-center justify-center px-5 py-3 rounded-lg text-[15px] font-medium whitespace-nowrap
+           border border-graph-500 text-graph-200 transition-all duration-200
            hover:border-accent/50 hover:text-accent hover:bg-accent/5
            focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 
            focus-visible:ring-offset-graph-900;
@@ -111,40 +100,40 @@
            focus-visible:ring-offset-graph-900;
   }
 
-  /* Tag/chip styles */
-  .tag {
-    @apply inline-flex items-center px-2.5 py-1 text-xs font-medium rounded-md
-           bg-graph-700/50 text-graph-300 border border-graph-600/50
-           transition-colors duration-200;
-  }
-
-  .tag-accent {
-    @apply tag bg-accent/10 text-accent border-accent/30;
-  }
-
-  .tag-violet {
-    @apply tag bg-violet/10 text-violet border-violet/30;
-  }
-
-  .tag-amber {
-    @apply tag bg-amber/10 text-amber border-amber/30;
-  }
-
-  .tag-interactive {
-    @apply tag cursor-pointer hover:border-accent/50 hover:text-accent hover:bg-accent/10;
-  }
-
-  /* Section styles */
+  /* Section styles. Sections alternate between graph-900 and graph-800. */
   .section-container {
-    @apply max-w-6xl mx-auto px-4 sm:px-6 lg:px-8;
+    @apply max-w-6xl mx-auto px-5 sm:px-6 lg:px-8;
+  }
+
+  .section {
+    @apply py-16 md:py-20;
   }
 
   .section-title {
-    @apply text-3xl md:text-4xl font-display font-bold text-graph-100 mb-4;
+    @apply text-3xl md:text-4xl font-display font-bold tracking-tight text-graph-100;
   }
 
   .section-subtitle {
-    @apply text-lg text-graph-400 mb-12 max-w-2xl;
+    @apply mt-3 text-base md:text-lg text-graph-300 max-w-2xl;
+  }
+
+  /* Shared row grid: a narrow label column and a wide content column */
+  .row-grid {
+    @apply grid md:grid-cols-12 gap-x-8;
+  }
+
+  .row-label {
+    @apply md:col-span-3;
+  }
+
+  .row-content {
+    @apply md:col-span-9 min-w-0;
+  }
+
+  /* Text link with a comfortable touch target */
+  .text-link {
+    @apply inline-flex items-center gap-1.5 py-1.5 text-[15px] font-medium text-graph-200
+           underline-offset-4 transition-colors duration-200 hover:text-accent hover:underline;
   }
 
   /* Link styles */

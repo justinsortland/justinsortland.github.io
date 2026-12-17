@@ -1,9 +1,7 @@
 'use client';
 
 import Image from 'next/image';
-import { PANEL_DATA } from '@/data/panelData';
-
-const PANELS = Object.values(PANEL_DATA);
+import { BuildingDirectory } from './BuildingDirectory';
 
 interface VoxelFallbackProps {
   onSelect: (id: string) => void;
@@ -24,30 +22,7 @@ export function VoxelFallback({ onSelect }: VoxelFallbackProps) {
         sizes="(min-width: 1024px) 640px, 100vw"
         className="object-cover"
       />
-      <div
-        className="absolute inset-x-0 bottom-0 px-3 pb-3 pt-12
-                   bg-gradient-to-t from-graph-900/95 via-graph-900/70 to-transparent"
-      >
-        <nav aria-label="Explore portfolio buildings">
-          <ul className="flex flex-wrap gap-1.5">
-            {PANELS.map((p) => (
-              <li key={p.id}>
-                <button
-                  type="button"
-                  onClick={() => onSelect(p.id)}
-                  className="px-2.5 py-1 rounded-lg bg-graph-900/90 border border-graph-700/60
-                             text-[11px] sm:text-xs font-mono text-graph-200
-                             hover:text-accent hover:border-accent/50
-                             focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60
-                             transition-colors duration-150"
-                >
-                  {p.title}
-                </button>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      </div>
+      <BuildingDirectory onSelect={onSelect} />
     </div>
   );
 }

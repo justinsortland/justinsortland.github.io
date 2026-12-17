@@ -75,11 +75,11 @@ export function SectionPanel({ panel, onClose }: SectionPanelProps) {
               >
                 {panel.title}
               </h2>
-              <p className="text-graph-500 text-xs font-mono mt-0.5 uppercase tracking-widest">
+              <p className="text-graph-400 text-sm mt-1">
                 {panel.subtitle}
               </p>
               {panel.date && (
-                <p className="text-graph-400 text-xs font-mono mt-1">{panel.date}</p>
+                <p className="text-graph-400 text-sm mt-0.5">{panel.date}</p>
               )}
             </div>
             <button
@@ -104,7 +104,7 @@ export function SectionPanel({ panel, onClose }: SectionPanelProps) {
                 <div className="mb-2">
                   {sec.heading && (
                     <h3
-                      className="text-xs font-mono font-bold uppercase tracking-widest"
+                      className="text-[15px] font-semibold"
                       style={{ color: panel.accentColor }}
                     >
                       {sec.heading}
@@ -114,17 +114,17 @@ export function SectionPanel({ panel, onClose }: SectionPanelProps) {
                     <p className="text-graph-200 text-sm font-medium mt-0.5">{sec.subheading}</p>
                   )}
                   {sec.date && (
-                    <p className="text-graph-400 text-xs font-mono mt-0.5">{sec.date}</p>
+                    <p className="text-graph-400 text-sm mt-0.5">{sec.date}</p>
                   )}
                 </div>
               )}
               {sec.body && (
-                <p className="text-graph-300 text-sm leading-relaxed">{sec.body}</p>
+                <p className="text-graph-300 text-[15px] leading-relaxed">{sec.body}</p>
               )}
               {sec.bullets && (
                 <ul className="space-y-1.5 mt-2">
                   {sec.bullets.map((b, j) => (
-                    <li key={j} className="flex gap-2 text-sm text-graph-300">
+                    <li key={j} className="flex gap-2 text-[15px] leading-relaxed text-graph-300">
                       <span className="flex-none mt-0.5" style={{ color: panel.accentColor }}>
                         ▸
                       </span>
@@ -138,7 +138,7 @@ export function SectionPanel({ panel, onClose }: SectionPanelProps) {
                   {sec.tags.map((t) => (
                     <span
                       key={t}
-                      className="px-2 py-0.5 rounded text-xs font-mono bg-graph-800 text-graph-300
+                      className="px-2 py-0.5 rounded text-sm bg-graph-800 text-graph-300
                                  border border-graph-700/60"
                     >
                       {t}
@@ -152,9 +152,24 @@ export function SectionPanel({ panel, onClose }: SectionPanelProps) {
 
         {/* Footer — CTA */}
         <div className="flex-none px-6 py-4 border-t border-graph-800">
+          {panel.links && (
+            <div className="flex flex-wrap gap-2 mb-2.5">
+              {panel.links.map((link, i) => (
+                <a
+                  key={link.href}
+                  href={link.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={`${i === 0 ? 'btn-primary' : 'btn-secondary'} flex-1 !px-3 !py-2.5 text-sm whitespace-nowrap`}
+                >
+                  {link.label}
+                </a>
+              ))}
+            </div>
+          )}
           <button
             onClick={() => scrollToSection(panel.ctaTarget)}
-            className="w-full py-2.5 rounded-lg font-mono text-sm font-bold
+            className="w-full py-2.5 rounded-lg text-[15px] font-semibold
                        transition-all duration-150 hover:brightness-110 active:scale-[0.98]"
             style={{
               background: panel.accentColor + '18',
@@ -164,7 +179,7 @@ export function SectionPanel({ panel, onClose }: SectionPanelProps) {
           >
             {panel.ctaLabel}
           </button>
-          <p className="mt-2.5 text-center text-xs font-mono text-graph-400 select-none">
+          <p className="mt-2.5 text-center text-sm text-graph-400 select-none">
             Press <kbd className="px-1 py-0.5 rounded bg-graph-700 border border-graph-600 text-graph-200 text-[10px]">E</kbd>
             {' '}or{' '}
             <kbd className="px-1 py-0.5 rounded bg-graph-700 border border-graph-600 text-graph-200 text-[10px]">Esc</kbd>

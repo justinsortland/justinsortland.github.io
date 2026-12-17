@@ -1,6 +1,16 @@
+export interface Screenshot {
+  src: string;
+  alt: string;
+  width: number;
+  height: number;
+  caption?: string;
+}
+
 export interface Project {
   slug: string;
   title: string;
+  /** Used where the full title is too long, e.g. compact homepage rows */
+  shortTitle?: string;
   description: string;
   longDescription?: string;
   type: 'research' | 'engineering' | 'open-source';
@@ -11,13 +21,26 @@ export interface Project {
   voxelZone?: string;
   technologies: string[];
   tags: string[];
-  /** 2-3 concise bullets shown on the homepage project card */
+  /** Titled engineering points shown in the featured section */
+  pillars?: { title: string; body: string }[];
+  /** Concise bullets shown on the homepage for the lead research project */
   highlights?: string[];
+  /** Small results table shown beside the lead research project */
+  comparison?: { caption: string; columns: string[]; rows: string[][] };
   github?: string;
+  /** Product website, rendered as "Visit Website" */
+  website?: string;
+  /** Interactive demo, rendered as "Try Interactive Demo" */
   demo?: string;
+  /** Recorded walkthrough (e.g. YouTube), rendered as "Watch Walkthrough" */
+  video?: string;
+  /** Real application screenshot shown in the featured section, and on mobile case studies */
+  screenshot?: Screenshot;
+  /** Wider screenshot used on larger screens */
+  caseStudyScreenshot?: Screenshot;
   paper?: string;
   date: string;
-  /** Human-readable date or range shown on cards, e.g. "2026" or "Jun 2023 – Sep 2024" */
+  /** Human-readable date or range shown on cards, e.g. "2026" or "Oct 2024 – Jun 2025" */
   dateDisplay?: string;
   image?: string;
   problem?: string;
@@ -26,6 +49,13 @@ export interface Project {
   /** Long-form markdown rendered on the project detail page */
   content?: string;
 }
+
+/** Display names for `Project.type` */
+export const CATEGORY_LABEL: Record<Project['type'], string> = {
+  research: 'Research',
+  engineering: 'Engineering',
+  'open-source': 'Open Source',
+};
 
 export interface Experience {
   slug: string;
@@ -36,69 +66,27 @@ export interface Experience {
   description: string;
   highlights: string[];
   technologies: string[];
-  type: 'full-time' | 'internship' | 'research' | 'freelance';
+  type: 'independent' | 'full-time' | 'internship' | 'research' | 'freelance';
   /** Which voxel-world building this experience entry belongs to */
   voxelZone?: string;
 }
 
-export interface ClassItem {
+export interface Course {
   code: string;
   title: string;
-  institution: string;
-  description: string;
-  tags: string[];
-  level: 'Undergraduate' | 'Graduate' | 'PhD';
-  semester?: string;
-  instructor?: string;
-  grade?: string;
-  notes?: string;
-  takeaways?: string[];
 }
 
-export interface ReadingPost {
-  slug: string;
-  title: string;
-  date: string;
-  sourceLink: string;
-  authors: string[];
-  tags: string[];
-  summary: string;
-  keyInsights: string[];
-  questionsRemaining: string[];
-  featured?: boolean;
-}
-
-export interface LearningPost {
-  slug: string;
-  title: string;
-  date: string;
-  tags: string[];
-  difficulty: 'beginner' | 'intermediate' | 'advanced';
-  prerequisites?: string[];
-  content: string;
-  featured?: boolean;
-}
-
-export interface Skill {
-  name: string;
-  proficiency: 'familiar' | 'proficient' | 'expert';
+export interface CourseTrack {
+  id: string;
+  label: string;
+  courses: Course[];
 }
 
 export interface SkillGroup {
   id: string;
   name: string;
   description: string;
-  /** Tailwind color key used for accent rendering, e.g. 'accent' | 'violet' | 'amber' | 'green' */
+  /** Accent color key (currently unused by the Skills section) */
   color: string;
-  skills: Skill[];
-}
-
-export interface BlogPost {
-  slug: string;
-  title: string;
-  date: string;
-  tags: string[];
-  type: 'reading' | 'learning';
-  excerpt: string;
-  featured?: boolean;
+  skills: string[];
 }
