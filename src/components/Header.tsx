@@ -53,8 +53,9 @@ export function Header() {
         <div className="flex items-center justify-between h-16">
           <Link href="/" className="flex items-center gap-2.5 group" aria-label="Justin Sortland, home">
             <Logo />
-            <span className="font-display font-bold text-lg text-graph-100 group-hover:text-accent transition-colors">
-              JS
+            {/* The link's aria-label names it on mobile, where only the mark shows */}
+            <span className="hidden md:inline font-display font-bold text-lg text-graph-100 group-hover:text-accent transition-colors">
+              Justin Sortland
             </span>
           </Link>
 
